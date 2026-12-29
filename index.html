@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pharmapedia — Schedule I Pharmacology Atlas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            archive: {
+              obsidian: '#06080d',
+              surface: '#0d1118',
+              panel: '#121822',
+              crimson: '#e11d48',
+              amber: '#f59e0b',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom editorial animations & Schedule I dark obsidian archival aesthetic */
+    :root {
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html {
+      color-scheme: dark;
+      scroll-padding-top: 88px;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #06080d;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    .glass-nav {
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .card-enter {
+      animation: fadeSlideUp 0.48s var(--ease-out-expo) both;
+    }
+
+    .drug-subsection {
+      transition: transform 0.28s var(--ease-out-expo), box-shadow 0.28s var(--ease-out-expo), border-color 0.24s ease, background-color 0.24s ease;
+    }
+
+    .drug-subsection:hover {
+      transform: translateY(-3px);
+      background-color: #161e2b;
+    }
+
+    /* Slide-over drawer transitions */
+    .drawer-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer-panel {
+      transform: translateX(100%);
+      transition: transform 0.42s var(--ease-out-expo);
+    }
+    .drawer-backdrop.open .drawer-panel {
+      transform: translateX(0);
+    }
+
+    /* Scroll reveal utility */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s var(--ease-out-expo), transform 0.65s var(--ease-out-expo);
+    }
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* SVG Bar animation */
+    .svg-bar {
+      transition: width 0.85s var(--ease-out-expo), opacity 0.35s ease;
+    }
+
+    /* Flashcard flip */
+    .flashcard-scene {
+      perspective: 1200px;
+    }
+    .flashcard-inner {
+      transform-style: preserve-3d;
+      transition: transform 0.6s var(--ease-out-expo);
+    }
+    .flashcard-inner.flipped {
+      transform: rotateY(180deg);
+    }
+    .flashcard-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Archival dot grid background */
+    .bg-editorial-grid {
+      background-image: radial-gradient(rgba(244, 63, 94, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Hide scrollbar on filter/TOC strip while allowing scroll */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="dark bg-[#06080d] text-slate-100 antialiased selection:bg-rose-500/25 selection:text-rose-200">
+
+  <!-- Top Sticky Navigation -->
+  <header class="sticky top-0 z-40 glass-nav bg-[#06080d]/85 border-b border-rose-500/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-rose-950/60 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-serif text-xl font-semibold tracking-tight text-white">Pharmapedia</span>
+          <span class="hidden sm:inline-block ml-2 text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/35">CSA Schedule I</span>
+        </div>
+      </a>
+
+      <!-- View Tabs -->
+      <nav class="flex items-center gap-1 sm:gap-2 bg-[#0d1118] p-1 rounded-xl border border-slate-800">
+        <button data-view="directory" class="view-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-rose-500/20 text-rose-200 border border-rose-500/35 shadow-sm">
+          Atlas Sections
+        </button>
+        <button data-view="sources" class="view-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white">
+          Sources
+        </button>
+        <button data-view="study" class="view-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white">
+          Study Mode
+        </button>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2">
+        <button id="exportJsonBtn" title="Export Schedule I Dataset as JSON" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-700 bg-[#0d1118] hover:border-amber-500/60 text-slate-200 transition-colors">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span class="hidden sm:inline">JSON</span>
+        </button>
+        <span class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-mono uppercase tracking-wider bg-rose-950/70 text-rose-300 border border-rose-500/30">
+          Dark Archival
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification (replaces alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="px-4 py-3 rounded-xl bg-[#121822] text-white border border-rose-500/40 shadow-2xl flex items-center gap-2.5 text-sm font-medium">
+      <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+      <span id="toastMessage">Dataset exported.</span>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <section id="top" class="relative bg-editorial-grid border-b border-slate-800/90 overflow-hidden">
+    <div class="absolute -top-28 -right-24 w-[28rem] h-[28rem] bg-rose-600/12 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 left-1/4 w-80 h-80 bg-amber-500/8 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 relative">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-200 text-xs font-mono uppercase tracking-wider mb-5">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span>
+          Controlled Substances Act · Schedule I Reference
+        </div>
+        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-white leading-[1.08]">
+          100 Schedule I Entries, <span class="text-rose-400 italic">10 Drug-Type Sections.</span>
+        </h1>
+        <p class="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+          Structured dark-mode pharmacology atlas organized into ten Schedule I drug-type sections with interactive drug subsections, receptor targets, forensic/regulatory citations, and flashcard review.
+        </p>
+
+        <!-- Educational & Legal Disclaimer Banner -->
+        <div class="mt-6 p-4 rounded-2xl bg-rose-950/40 border border-rose-500/35 flex items-start gap-3">
+          <svg class="w-5 h-5 text-rose-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <p class="text-xs sm:text-sm text-rose-100/90 leading-relaxed">
+            <strong class="font-semibold text-amber-300">Academic & Legal Notice:</strong> Substances listed here are framed for educational, historical, and pharmacological study under U.S. Controlled Substances Act (CSA) Schedule I classifications (high abuse potential, no currently accepted U.S. medical use at scheduling baseline, strict research licensing required). Scheduling, analog acts, and exemptions vary significantly across jurisdictions and over time.
+          </p>
+        </div>
+      </div>
+
+      <!-- Live Stats Counters -->
+      <div class="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="p-5 rounded-2xl bg-[#0d1118]/95 border border-slate-800 shadow-lg">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400">Schedule I Drug Sections</div>
+          <div class="mt-1 font-serif text-3xl sm:text-4xl font-semibold text-white" data-counter="10">0</div>
+          <div class="mt-1 text-xs text-rose-300">10 drug subsections per section</div>
+        </div>
+        <div class="p-5 rounded-2xl bg-[#0d1118]/95 border border-slate-800 shadow-lg">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400">Indexed Subsections</div>
+          <div class="mt-1 font-serif text-3xl sm:text-4xl font-semibold text-white" data-counter="100">0</div>
+          <div class="mt-1 text-xs text-amber-300">Distinct Schedule I monographs</div>
+        </div>
+        <div class="p-5 rounded-2xl bg-[#0d1118]/95 border border-slate-800 shadow-lg">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400">Regulatory Citations</div>
+          <div class="mt-1 font-serif text-3xl sm:text-4xl font-semibold text-white" id="sourceCountStat" data-counter="6">0</div>
+          <div class="mt-1 text-xs text-rose-300">DEA · UN-CND · WHO-ECDD · EMCDDA · SWGDRUG · IUPHAR</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+
+    <!-- VIEW 1: ATLAS SECTIONS & DRUG SUBSECTIONS -->
+    <section id="view-directory" class="space-y-8">
+      <!-- SVG Class Breakdown Chart -->
+      <div class="reveal-section p-6 rounded-3xl bg-[#0d1118] border border-slate-800 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="font-serif text-xl font-semibold text-white">Schedule I Class Breakdown</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Click any bar to filter or jump directly to that drug-type section.</p>
+          </div>
+          <button id="clearClassFilterTop" class="hidden self-start sm:self-auto text-xs font-medium px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-200 border border-rose-500/30 hover:bg-rose-500/25 transition-colors">
+            Reset Filter
+          </button>
+        </div>
+        <div id="svgBreakdownContainer" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Search, Sort, Filter Pills & Section TOC Jump Bar -->
+      <div class="sticky top-16 z-30 glass-nav bg-[#06080d]/90 py-4 -mx-2 px-2 rounded-2xl border border-slate-800/80 space-y-3">
+        <div class="flex flex-col lg:flex-row gap-3">
+          <div class="relative flex-1">
+            <svg class="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Search Schedule I drugs, targets, classes, or source codes (e.g., 5-HT2A, DEA-CSA, Fentanyl)..."
+              class="w-full pl-11 pr-4 py-3 rounded-2xl bg-[#0d1118] border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-rose-500/45 focus:border-rose-500 transition-all"
+            />
+          </div>
+
+          <div class="flex items-center gap-3">
+            <select id="sortSelect" aria-label="Sort drugs" class="px-4 py-3 rounded-2xl bg-[#0d1118] border border-slate-800 text-sm font-medium text-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/45">
+              <option value="section-order">Sort: Section Order</option>
+              <option value="name-asc">Sort: Name (A–Z)</option>
+              <option value="name-desc">Sort: Name (Z–A)</option>
+              <option value="source-asc">Sort: Source Code</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <!-- Section Jump TOC -->
+        <div id="sectionToc" class="flex items-center gap-2 overflow-x-auto no-scrollbar text-xs"></div>
+
+        <!-- Active Filter Summary -->
+        <div class="flex items-center justify-between text-xs sm:text-sm text-slate-400 px-1">
+          <div id="resultsCount">Showing 100 of 100 Schedule I subsections across 10 sections</div>
+          <button id="resetFiltersBtn" class="text-amber-300 hover:underline font-medium hidden">Clear all filters</button>
+        </div>
+      </div>
+
+      <!-- Explicit Drug-Type <section> Blocks with Drug Subsections -->
+      <div id="drugSectionsContainer" class="space-y-10"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-16 px-6 rounded-3xl bg-[#0d1118] border border-dashed border-slate-700">
+        <p class="font-serif text-xl text-slate-100">No matching Schedule I subsections found</p>
+        <p class="mt-1 text-sm text-slate-400">Try adjusting your search query or selecting a different drug-type section.</p>
+        <button id="emptyResetBtn" class="mt-4 px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-medium hover:bg-rose-700 transition-colors">Reset Filters</button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SOURCES REGISTRY -->
+    <section id="view-sources" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl bg-[#0d1118] border border-slate-800">
+        <div>
+          <h2 class="font-serif text-2xl font-semibold text-white">Schedule I Source Registry & Citations</h2>
+          <p class="text-sm text-slate-400 mt-1">Generated reference frameworks linked to each Schedule I drug-type section in Pharmapedia.</p>
+        </div>
+        <button id="exportJsonBtnSources" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium transition-colors shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Export Full JSON Dataset
+        </button>
+      </div>
+      <div id="sourcesList" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- VIEW 3: STUDY / QUICK-REVIEW MODE -->
+    <section id="view-study" class="hidden space-y-6">
+      <div class="p-6 sm:p-8 rounded-3xl bg-[#0d1118] border border-slate-800 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-serif text-2xl font-semibold text-white">Schedule I Study & Flashcards</h2>
+            <p class="text-sm text-slate-400">Review primary targets, scheduling context, and forensic/safety notes across all 100 entries.</p>
+          </div>
+          <select id="studyClassSelect" class="px-4 py-2.5 rounded-xl bg-[#121822] border border-slate-700 text-sm font-medium text-slate-100">
+            <option value="ALL">All 10 Schedule I Sections (100 cards)</option>
+          </select>
+        </div>
+
+        <!-- Flashcard -->
+        <div class="flashcard-scene max-w-2xl mx-auto">
+          <div id="flashcardInner" class="flashcard-inner relative min-h-[330px] cursor-pointer" onclick="toggleFlashcard()">
+            <!-- Front -->
+            <div class="flashcard-face rounded-3xl p-8 bg-gradient-to-br from-[#121822] to-rose-950/35 border border-rose-500/30 flex flex-col justify-between min-h-[330px]">
+              <div class="flex items-center justify-between gap-2">
+                <span id="fcClassBadge" class="text-xs font-mono uppercase tracking-wider px-3 py-1 rounded-full bg-rose-500/20 text-rose-200 border border-rose-500/30">Section</span>
+                <span id="fcCounter" class="text-xs font-mono text-slate-400">1 / 100</span>
+              </div>
+              <div class="text-center my-6">
+                <div class="text-xs font-mono uppercase tracking-widest text-amber-300/90 mb-2">Schedule I Entry</div>
+                <h3 id="fcDrugName" class="font-serif text-3xl sm:text-4xl font-semibold text-white">Entry Name</h3>
+                <p id="fcRoute" class="mt-2 text-sm font-mono text-slate-400">Target / Status</p>
+              </div>
+              <div class="text-center text-xs text-rose-300 font-medium">Click card to reveal pharmacology, context & citations</div>
+            </div>
+
+            <!-- Back -->
+            <div class="flashcard-face flashcard-back absolute inset-0 rounded-3xl p-8 bg-[#141b26] text-white border border-amber-500/35 flex flex-col justify-between overflow-y-auto">
+              <div class="space-y-4">
+                <div>
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-rose-300">Mechanism & Primary Targets</div>
+                  <p id="fcMechanism" class="mt-1 text-sm text-slate-100 leading-relaxed"></p>
+                </div>
+                <div>
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-amber-300">Research & Scheduling Context</div>
+                  <p id="fcIndication" class="mt-1 text-sm text-slate-200 leading-relaxed"></p>
+                </div>
+                <div>
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-rose-400">Toxicity & Legal Note</div>
+                  <p id="fcSafety" class="mt-1 text-sm text-rose-100/90 leading-relaxed"></p>
+                </div>
+              </div>
+              <div class="pt-4 mt-4 border-t border-slate-700/80 flex items-center justify-between text-xs text-slate-400">
+                <span id="fcSource">Source</span>
+                <span>Click to flip back</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flashcard Controls -->
+        <div class="max-w-2xl mx-auto mt-6 flex items-center justify-between gap-3">
+          <button id="fcPrevBtn" class="px-4 py-2.5 rounded-xl border border-slate-700 bg-[#121822] text-sm font-medium hover:border-rose-500/50 transition-colors">← Previous</button>
+          <div class="flex items-center gap-2">
+            <button id="fcFlipBtn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium transition-colors">Flip Card</button>
+            <button id="fcShuffleBtn" class="px-4 py-2.5 rounded-xl border border-slate-700 bg-[#121822] text-sm font-medium hover:border-amber-500/50 transition-colors">Shuffle</button>
+          </div>
+          <button id="fcNextBtn" class="px-4 py-2.5 rounded-xl border border-slate-700 bg-[#121822] text-sm font-medium hover:border-rose-500/50 transition-colors">Next →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Detailed Monograph Slide-Over Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex justify-end" onclick="closeDrawer()">
+    <aside id="drawerPanel" class="drawer-panel w-full max-w-xl bg-[#0d1118] h-full shadow-2xl border-l border-rose-500/30 flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+      <div class="px-6 py-5 border-b border-slate-800 flex items-start justify-between gap-4">
+        <div>
+          <span id="drawerClassBadge" class="inline-block text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-500/35">Section</span>
+          <h2 id="drawerTitle" class="mt-2 font-serif text-2xl sm:text-3xl font-semibold text-white">Entry Name</h2>
+          <p id="drawerRoute" class="text-xs font-mono text-amber-300 mt-1">Target & Status</p>
+        </div>
+        <button onclick="closeDrawer()" aria-label="Close monograph" class="p-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-6 overflow-y-auto flex-1">
+        <div>
+          <h3 class="text-xs font-mono uppercase tracking-wider text-rose-300 mb-1.5">Mechanism of Action & Targets</h3>
+          <p id="drawerMechanism" class="text-sm sm:text-base text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-mono uppercase tracking-wider text-amber-300 mb-1.5">Research & Scheduling Context</h3>
+          <p id="drawerIndications" class="text-sm sm:text-base text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-rose-950/35 border border-rose-500/35">
+          <h3 class="text-xs font-mono uppercase tracking-wider text-rose-300 mb-1.5">Toxicity, Risk & Legal Notes</h3>
+          <p id="drawerSafety" class="text-sm text-rose-100 leading-relaxed"></p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#121822] border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400">Generated Reference Citation</h3>
+            <span id="drawerSourceCode" class="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30"></span>
+          </div>
+          <p id="drawerSourceTitle" class="text-sm font-medium text-white"></p>
+          <p id="drawerSourceDetail" class="text-xs text-slate-400 leading-relaxed"></p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800 bg-[#06080d] mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div>Pharmapedia Schedule I Dataset · 10 Drug-Type Sections · 100 Subsections</div>
+      <div>Educational & archival reference only — verify current CSA/international scheduling directly.</div>
+    </div>
+  </footer>
+
+  <script>
+    /* =========================================================================
+       PHARMAPEDIA SCHEDULE I EMBEDDED DATASET
+       10 Schedule I Classes × 10 Entries = 100 Distinct Educational Subsections
+       ========================================================================= */
+    const PHARMA_SOURCES = {
+      "DEA-CSA": {
+        code: "DEA-CSA",
+        agency: "U.S. DEA Controlled Substances Act Reference",
+        title: "Schedule I Enumeration & Analog Framework (Educational Synthesis)",
+        scope: "Statutory scheduling context, high-potential classification notes, and research authorization boundaries.",
+        urlNote: "deadiversion.usdoj.gov/schedules"
+      },
+      "UN-CND": {
+        code: "UN-CND",
+        agency: "UN Commission on Narcotic Drugs",
+        title: "International Drug Control Conventions Synthesis",
+        scope: "Cross-border scheduling alignment across 1961/1971/1988 treaties.",
+        urlNote: "unodc.org"
+      },
+      "WHO-ECDD": {
+        code: "WHO-ECDD",
+        agency: "WHO Expert Committee on Drug Dependence",
+        title: "Critical Review & Dependence Profile Compendium",
+        scope: "Pharmacological dependence assessments, public health risks, and scientific literature notes.",
+        urlNote: "who.int/groups/ecdd"
+      },
+      "EMCDDA-EUDA": {
+        code: "EMCDDA-EUDA",
+        agency: "EU Drugs Agency (EMCDDA/EUDA)",
+        title: "New Psychoactive Substances (NPS) Monitoring Briefs",
+        scope: "Synthetic analog surveillance, analytical detection notes, and acute toxicity summaries.",
+        urlNote: "euda.europa.eu"
+      },
+      "SWGDRUG": {
+        code: "SWGDRUG",
+        agency: "SWGDRUG Forensic Monograph Index",
+        title: "Seized-Drug Identification & Structural Class Notes",
+        scope: "Chromatographic/spectroscopic class grouping and isomer considerations.",
+        urlNote: "swgdrug.org"
+      },
+      "IUPHAR-NPS": {
+        code: "IUPHAR-NPS",
+        agency: "IUPHAR/BPS Guide to PHARMACOLOGY",
+        title: "Receptor & Transporter Target Mapping",
+        scope: "5-HT, CB1/CB2, NMDA, DAT/NET/SERT, and opioid receptor binding profiles.",
+        urlNote: "guidetopharmacology.org"
+      }
+    };
+
+    const DRUG_CLASSES = [
+      {
+        id: "tryptamines",
+        name: "Tryptamines",
+        shortName: "Tryptamines",
+        sourceKey: "IUPHAR-NPS",
+        color: "#f43f5e",
+        description: "Indolealkylamine Schedule I agents acting primarily as 5-HT2A/5-HT1A serotonergic agonists or TAAR1 ligands."
+      },
+      {
+        id: "phenethylamines",
+        name: "Phenethylamines",
+        shortName: "Phenethylamines",
+        sourceKey: "DEA-CSA",
+        color: "#fb923c",
+        description: "Ring-substituted phenethylamine derivatives spanning serotonergic hallucinogens and monoamine releasers."
+      },
+      {
+        id: "lysergamides",
+        name: "Lysergamides",
+        shortName: "Lysergamides",
+        sourceKey: "WHO-ECDD",
+        color: "#a855f7",
+        description: "Ergoline-derived Schedule I amides characterized by potent 5-HT2A and dopaminergic receptor activity."
+      },
+      {
+        id: "cannabinoids",
+        name: "Cannabinoids & Synthetic Cannabinoids",
+        shortName: "Cannabinoids",
+        sourceKey: "EMCDDA-EUDA",
+        color: "#eab308",
+        description: "Schedule I botanical extracts and high-efficacy synthetic CB1/CB2 agonists with steep toxicity profiles."
+      },
+      {
+        id: "arylcyclohexylamines",
+        name: "Arylcyclohexylamines & Dissociative Analogs",
+        shortName: "Dissociatives",
+        sourceKey: "SWGDRUG",
+        color: "#38bdf8",
+        description: "Schedule I dissociative analogs modulating NMDA glutamate channels, sigma receptors, or monoamine uptake."
+      },
+      {
+        id: "cathinones",
+        name: "Cathinones & Synthetic Stimulants",
+        shortName: "Cathinones",
+        sourceKey: "EMCDDA-EUDA",
+        color: "#ec4899",
+        description: "Beta-keto amphetamine analogs acting as potent DAT, NET, and SERT substrates or blockers."
+      },
+      {
+        id: "opioids-fentanyl",
+        name: "Opioids & Fentanyl Analogs",
+        shortName: "Opioids & Analogs",
+        sourceKey: "UN-CND",
+        color: "#ef4444",
+        description: "High-potency Schedule I mu-opioid agonists and illicit/research analogs carrying severe overdose risks."
+      },
+      {
+        id: "piperazines-benzofurans",
+        name: "Piperazines & Benzofurans",
+        shortName: "Benzofurans",
+        sourceKey: "DEA-CSA",
+        color: "#f97316",
+        description: "Entactogen and stimulant ring-fused scaffolds exhibiting mixed monoamine release and 5-HT2B activity."
+      },
+      {
+        id: "nbomes-amphetamines",
+        name: "NBOMes & Substituted Amphetamines",
+        shortName: "NBOMes & Amphetamines",
+        sourceKey: "SWGDRUG",
+        color: "#e11d48",
+        description: "Ultra-potent N-methoxybenzyl phenethylamines and halogenated amphetamines with narrow safety margins."
+      },
+      {
+        id: "botanical-emerging",
+        name: "Botanical & Emerging Schedule I Agents",
+        shortName: "Botanical & Emerging",
+        sourceKey: "WHO-ECDD",
+        color: "#f59e0b",
+        description: "Scheduled plant-derived alkaloids and newly listed designer compounds tracked in forensic toxicology."
+      }
+    ];
+
+    const CLASS_DRUGS = {
+      tryptamines: [
+        ["DMT (N,N-Dimethyltryptamine)", "5-HT2A/1A/2C · CSA Sch. I", "Endogenous-type indoleamine acting as a potent 5-HT2A agonist with rapid onset and brief duration.", "Historical ethnopharmacology and neuroreceptor research; strict Schedule I controls.", "Acute hypertension, tachycardia, severe psychological distress; MAOI combinations dangerous."],
+        ["5-MeO-DMT", "5-HT1A/5-HT2A · CSA Sch. I", "Methoxy-substituted tryptamine with high 5-HT1A affinity relative to 5-HT2A.", "Forensic and receptor-selectivity studies; scheduled in U.S. and several jurisdictions.", "Respiratory arrest risk in high doses, serotonin toxicity, fatal co-ingestions."],
+        ["Alpha-Methyltryptamine (AMT)", "5-HT2A & MAO-A/B · CSA Sch. I", "Tryptamine with monoamine releasing and weak MAO-inhibiting properties.", "Historically studied as an antidepressant before Schedule I placement.", "Prolonged sympathomimetic toxicity, hyperthermia, seizures."],
+        ["5-MeO-DiPT", "5-HT2A/1A & SERT · CSA Sch. I", "Diisopropyl-substituted 5-methoxy tryptamine ('Foxy').", "NPS monitoring and analytical toxicology reference.", "Severe GI distress, rhabdomyolysis, agitation, arrhythmias."],
+        ["DiPT", "5-HT2A/1A · CSA Sch. I", "N,N-Diisopropyltryptamine noted for auditory perceptual distortion in case reports.", "Academic structure-activity relationship (SAR) literature.", "Autonomic instability, anxiety, unpredictable duration."],
+        ["DET", "5-HT2A · CSA Sch. I", "N,N-Diethyltryptamine, an early synthetic tryptamine analog.", "Historical clinical research archives; Schedule I controlled.", "Hallucinatory crises, blood pressure spikes, dysphoria."],
+        ["EPT", "5-HT2A · CSA Sch. I", "N-Ethyl-N-propyltryptamine analog studied in NPS panels.", "Forensic screening and receptor binding datasets.", "Limited human safety data; sympathomimetic and psychiatric risks."],
+        ["4-HO-DET (Ethocin)", "5-HT2A (active phenolic) · Analog/Sch. I", "4-Hydroxy analog of DET structurally related to psilocin.", "Comparative serotonergic pharmacology references.", "Vasoconstriction, panic reactions, analog prosecution risk."],
+        ["5-MeO-MiPT", "5-HT2A/1A & SERT · NPS/Sch. I", "5-Methoxy-N-methyl-N-isopropyltryptamine ('Moxy').", "Toxicology surveillance and binding assays.", "Tachycardia, tremor, GI cramping, serotonin excess."],
+        ["Bufotenine (5-HO-DMT)", "5-HT2A/5-HT3 · CSA Sch. I", "5-Hydroxytryptamine derivative occurring in certain amphibian/plant sources.", "Historical taxonomy and Schedule I listing notes.", "Marked peripheral cardiovascular effects, severe nausea, hypertension."]
+      ],
+      phenethylamines: [
+        ["Mescaline", "5-HT2A/2C · CSA Sch. I", "Trimethoxyphenethylamine alkaloid; prototypical serotonergic phenethylamine.", "Ethnobotanical and receptor pharmacology research (peyote/San Pedro exemptions vary).", "Prolonged duration, nausea/emesis, anxiety, hypertension."],
+        ["DOM (STP)", "5-HT2A/2C · CSA Sch. I", "2,5-Dimethoxy-4-methylamphetamine with extended half-life.", "Historical toxicology and SAR reference.", "Multi-day sympathomimetic agitation, hyperthermia, psychosis."],
+        ["DOB", "5-HT2A/2B/2C · CSA Sch. I", "Bromo-substituted DOx derivative with potent vasoconstrictive activity.", "Forensic toxicology and vascular toxicity literature.", "Severe peripheral ischemia, compartment syndrome, fatalities."],
+        ["DOI", "5-HT2A/2C · CSA Sch. I", "Iodinated DOx radioligand precursor and Schedule I hallucinogen.", "Preclinical receptor mapping; strict Schedule I control.", "Prolonged autonomic arousal, seizures, rhabdomyolysis."],
+        ["2C-B", "5-HT2A (partial) · CSA Sch. I", "4-Bromo-2,5-dimethoxyphenethylamine.", "NPS surveillance and receptor-efficacy studies.", "Seizures at high doses, agitation, hyperthermia."],
+        ["2C-I", "5-HT2A · CSA Sch. I", "4-Iodo-2,5-dimethoxyphenethylamine.", "Forensic reference and seizure-case literature.", "Cerebral edema reports, hypertension, clonus."],
+        ["2C-E", "5-HT2A · CSA Sch. I", "4-Ethyl-2,5-dimethoxyphenethylamine.", "Analytical chemistry and toxicity monographs.", "Delayed onset leading to redosing toxicity, delirium."],
+        ["2C-T-7", "5-HT2A & MAO · CSA Sch. I", "Thio-substituted phenethylamine with narrow margin.", "Historical overdose case reviews.", "Fatalities associated with insufflation and MAOI co-use."],
+        ["TMA-2", "5-HT2A/TAAR1 · CSA Sch. I", "2,4,5-Trimethoxyamphetamine isomer.", "Comparative SAR and forensic databases.", "Severe sympathomimetic toxicity, hyperthermia."],
+        ["Escaline", "5-HT2A · Analog/Sch. I", "4-Ethoxy analog of mescaline.", "Academic ligand-binding comparisons.", "Prolonged nausea, tachycardia, analog liability."]
+      ],
+      lysergamides: [
+        ["LSD (Lysergic Acid Diethylamide)", "5-HT2A/D2 · CSA Sch. I", "Semi-synthetic ergoline with picomolar-to-nanomolar serotonergic potency.", "Historical psychiatric research and modern clinical-trial regulatory debates.", "Panic states, HPPD risk, impaired judgment; low direct physiological lethality."],
+        ["LSM (Lysergic Acid Morpholide)", "5-HT2A · CSA Sch. I", "Morpholide amide analog of lysergic acid.", "Archival ergoline pharmacology.", "Limited safety data; subject to Schedule I/analog controls."],
+        ["LSH (Lysergic Acid Hydroxyethylamide)", "5-HT2A · Analog/Sch. I", "Hydroxyethylamide derivative related to morning glory alkaloids.", "Forensic and botanical chemistry notes.", "Unstable degradation profile; legal analog scrutiny."],
+        ["ALD-52 (1-Acetyl-LSD)", "5-HT2A (prodrug) · CSA Sch. I", "N-acetylated lysergamide acting as an LSD prodrug.", "Historical forensic and pharmacological records.", "Identical risk profile to LSD; Schedule I analog exposure."],
+        ["ETH-LAD", "5-HT2A · CSA Sch. I", "6-Nor-6-ethyl lysergamide analog.", "SAR and NPS monitoring briefs.", "Agitation, hyperthermia, unpredictable potency."],
+        ["PRO-LAD", "5-HT2A · NPS/Sch. I", "6-Propyl-substituted lysergamide derivative.", "Analytical reference collections.", "Insufficient human toxicology data; severe legal risk."],
+        ["MIPLA", "5-HT2A · NPS/Sch. I", "N-methyl-N-isopropyl lysergamide.", "Receptor-bias research notes.", "Autonomic arousal and psychiatric destabilization."],
+        ["1P-LSD", "5-HT2A (prodrug) · Analog/Sch. I", "1-Propionyl lysergamide widely tracked in European/global NPS reports.", "Forensic scheduling updates and metabolic studies.", "Metabolizes toward LSD; acute psychosis and legal penalties."],
+        ["1cP-LSD", "5-HT2A (prodrug) · Analog/Sch. I", "Cyclopropionyl-substituted lysergamide.", "NPS early-warning monographs.", "Analog/controlled status in multiple jurisdictions; anxiety risk."],
+        ["LSZ", "5-HT2A · Research/Sch. I", "Lysergic acid 2,4-dimethylazetidide.", "Structure-activity modeling references.", "Limited clinical data; high regulatory risk."]
+      ],
+      cannabinoids: [
+        ["Tetrahydrocannabinols (Synthetic/Non-exempt)", "CB1/CB2 · CSA Sch. I", "Partial CB1 agonist responsible for canonical cannabinoid psychoactivity (exemptions apply to certain approved meds).", "Regulatory boundary study between Schedule I listings and approved formulations.", "Anxiety, tachycardia, cannabinoid hyperemesis, psychosis in vulnerable hosts."],
+        ["JWH-018", "CB1/CB2 (full) · CSA Sch. I", "Naphthoylindole synthetic cannabinoid with high CB1 efficacy.", "Forensic toxicology and emergency department surveillance.", "Seizures, acute kidney injury, agitation, myocardial ischemia."],
+        ["JWH-200", "CB1 · CSA Sch. I", "Aminoalkylindole synthetic cannabinoid.", "Early NPS reference panels.", "Tachycardia, hallucinations, delirium."],
+        ["AM-2201", "CB1 (high potency) · CSA Sch. I", "Fluorinated JWH-018 analog.", "Postmortem and clinical toxicology reports.", "Status epilepticus, severe hyperthermia, fatalities."],
+        ["UR-144", "CB1/CB2 · CSA Sch. I", "Tetramethylcyclopropylindole cannabinoid.", "Pyrolysis-product and nephrotoxicity studies.", "Acute tubular necrosis, psychosis, agitation."],
+        ["XLR-11", "CB1 · CSA Sch. I", "Fluorinated UR-144 derivative.", "NPS scheduling documentation.", "Renal failure, seizures, cardiotoxicity."],
+        ["AB-FUBINACA", "CB1 (potent) · CSA Sch. I", "Indazole carboxamide synthetic cannabinoid.", "Mass-intoxication surveillance briefs.", "CNS depression, coma, bradycardia, deaths."],
+        ["ADB-BUTINACA", "CB1 · CSA Sch. I", "Butanoyl-indazole synthetic cannabinoid.", "EMCDDA/EUDA and forensic alerts.", "Severe sedation, respiratory depression, psychosis."],
+        ["MDMB-4en-PINACA", "CB1 (ultra-potent) · CSA Sch. I", "Methyl ester indazole synthetic cannabinoid.", "International control and toxicology reviews.", "High fatality rate, multi-organ failure, delirium."],
+        ["CP 47,497", "CB1/CB2 · CSA Sch. I", "Cyclohexylphenol bicyclic cannabinoid analog.", "Historical preclinical pharmacology.", "Tolerance, withdrawal, neuropsychiatric toxicity."]
+      ],
+      arylcyclohexylamines: [
+        ["Eticyclidine (PCE)", "NMDA antagonist · CSA Sch. I", "Arylcyclohexylamine dissociative with potent NMDA channel blockade.", "Historical Schedule I comparison with PCP.", "Severe dissociation, hypertension, respiratory depression."],
+        ["Rolicyclidine (PHP/PCPy)", "NMDA / DA · CSA Sch. I", "Pyrrolidine analog of phencyclidine.", "Forensic scheduling archives.", "Psychosis, rhabdomyolysis, hyperthermia."],
+        ["Tenocyclidine (TCP)", "NMDA · CSA Sch. I", "Thiophene analog of PCP.", "Toxicology and structural reference.", "Seizures, coma, autonomic instability."],
+        ["3-MeO-PCP", "NMDA & SERT · Analog/Sch. I", "Methoxylated PCP derivative with high potency.", "NPS monitoring and overdose case series.", "Delayed toxicity, serotonin excess, mania, fatalities."],
+        ["3-HO-PCP", "NMDA & mu-opioid · Analog/Sch. I", "3-Hydroxy PCP analog with mixed opioid activity.", "Pharmacological profiling studies.", "Respiratory depression, naloxone-partial responsiveness."],
+        ["4-MeO-PCP", "NMDA · Analog/Sch. I", "Para-methoxy PCP isomer.", "Forensic identification briefs.", "Agitation, hypertension, dissociative delirium."],
+        ["O-PCE", "NMDA · NPS/Sch. I", "2-Oxo-PCE dissociative analog.", "European toxicology tracking.", "Cardiotoxicity, severe confusion, compulsion to redose."],
+        ["3-MeO-PCE", "NMDA · NPS/Sch. I", "Ethyl analog of 3-MeO-PCP.", "Analytical reference monographs.", "Hypertensive crisis, rhabdomyolysis."],
+        ["MXE (Methoxetamine)", "NMDA & DAT · Sch./Controlled", "3-Methoxy-2-oxo-PCE placed under strict international/national controls.", "Harm-reduction and forensic case literature.", "Cerebellar toxicity, hypertension, fatal co-intoxications."],
+        ["MXPr", "NMDA · NPS/Sch. I", "3-MeO-2'-oxo-PCE ('Methoxpropamine').", "Emerging dissociative surveillance.", "Dissociative stupor, tachycardia, limited clinical data."]
+      ],
+      cathinones: [
+        ["Mephedrone (4-MMC)", "DAT/NET/SERT releaser · CSA Sch. I", "Synthetic cathinone causing robust catecholamine and serotonin release.", "NPS surveillance and clinical toxicology.", "Bruxism, peripheral vasoconstriction, myocarditis, hyponatremia."],
+        ["Methylone (bk-MDMA)", "Monoamine releaser · CSA Sch. I", "Beta-keto analog of MDMA.", "Forensic and emergency reports.", "Hyperthermia, serotonin syndrome, coagulopathy."],
+        ["MDPV", "DAT/NET blocker · CSA Sch. I", "Pyrrolidine cathinone with potent reuptake inhibition.", "Stimulant-delirium case literature.", "Extreme agitation, rhabdomyolysis, psychosis."],
+        ["Alpha-PVP ('Flakka')", "DAT/NET blocker · CSA Sch. I", "Alpha-pyrrolidinopentiophenone.", "Public-health and toxicology alerts.", "Hyperthermia >41°C, renal failure, excited delirium."],
+        ["Alpha-PHP", "DAT/NET blocker · CSA Sch. I", "Hexyl homolog of alpha-PVP.", "Forensic seizure reports.", "Arrhythmias, seizures, severe paranoia."],
+        ["4-MEC", "DAT/NET/SERT · CSA Sch. I", "4-Methylethcathinone.", "NPS monitoring databases.", "Vasospasm, agitation, acute kidney injury."],
+        ["N-Ethylpentylone", "DAT/NET/SERT · CSA Sch. I", "Synthetic cathinone linked to severe mislabeling incidents.", "Toxicology and international scheduling notes.", "Prolonged insomnia, psychosis, fatal toxicity."],
+        ["3-MMC", "DAT/NET/SERT · Controlled/Sch. I", "Meta-methyl cathinone isomer.", "European/global control reviews.", "Tachycardia, hypertension, dependence potential."],
+        ["Pentedrone", "DAT/NET · CSA Sch. I", "Alpha-alkylaminophenone stimulant.", "Forensic reference panels.", "Chest pain, tremor, hypertensive crisis."],
+        ["Naphyrone", "DAT/NET/SERT blocker · CSA Sch. I", "Naphthyl-substituted pyrovalerone analog.", "NPS risk assessments.", "Severe sympathomimetic toxicity, compulsive redosing."]
+      ],
+      "opioids-fentanyl": [
+        ["Heroin (Diacetylmorphine)", "Mu-opioid agonist · CSA Sch. I", "Rapidly deacetylated prodrug delivering high CNS morphine concentrations.", "Historical pharmacology, addiction medicine, and scheduling law.", "Rapid respiratory arrest, endocarditis, infectious/overdose mortality."],
+        ["Acetylfentanyl", "Mu-opioid agonist · CSA Sch. I", "Illicit fentanyl analog with high potency.", "Forensic toxicology and overdose surveillance.", "Apnea, chest-wall rigidity, requires prompt naloxone."],
+        ["Butyrylfentanyl", "Mu-opioid agonist · CSA Sch. I", "Butyryl-substituted fentanyl analog.", "DEA/UN scheduling records.", "Severe respiratory depression, multi-dose reversal needs."],
+        ["Carfentanil", "Ultra-potent mu agonist · CSA Sch. I", "Extreme-potency fentanyl analog originally developed for large-animal immobilization.", "Hazmat/forensic safety and scheduling briefs.", "Microgram-level lethality, immediate apnea, occupational hazard."],
+        ["Furanylfentanyl", "Mu-opioid agonist · CSA Sch. I", "Furan-carboxamide fentanyl analog.", "Overdose epidemiology reports.", "Rapid hypoxia, anoxic brain injury, death."],
+        ["Acrylfentanyl", "Mu-opioid agonist · CSA Sch. I", "Acryloyl fentanyl analog.", "EMCDDA/DEA emergency scheduling.", "Acute respiratory failure, hepatotoxicity in survivors."],
+        ["Alpha-Methylfentanyl", "Mu-opioid agonist · CSA Sch. I", "Early designer fentanyl analog ('China White').", "Historical forensic toxicology.", "Extreme overdose risk, tolerance collapse."],
+        ["MPPP", "Mu-opioid agonist · CSA Sch. I", "Reverse ester analog of meperidine.", "Neurotoxicity history (MPTP impurity lessons).", "MPTP contamination causes irreversible parkinsonism."],
+        ["Desomorphine", "Mu-opioid agonist · CSA Sch. I", "Morphine derivative with rapid onset.", "International control and toxicology notes.", "Severe tissue necrosis from illicit synthesis, respiratory arrest."],
+        ["U-47700", "Mu-opioid agonist · CSA Sch. I", "Non-fentanyl synthetic benzamide opioid.", "NPS overdose surveillance.", "Respiratory depression, cardiac arrest, polysubstance risk."]
+      ],
+      "piperazines-benzofurans": [
+        ["5-APB", "5-HT2B & monoamines · NPS/Sch. I", "Benzofuran entactogen ('Benzofury').", "NPS toxicity and receptor-binding studies.", "Valvulopathy concern (5-HT2B), hyperthermia, agitation."],
+        ["6-APB", "5-HT2B/2A & DAT/SERT · NPS/Sch. I", "Isomeric benzofuran with prolonged stimulant/entactogen effects.", "Forensic and cardiovascular risk reviews.", "Tachycardia, serotonin toxicity, rhabdomyolysis."],
+        ["5-MAPB", "5-HT2B & SERT/DAT · NPS/Sch. I", "N-methylated 5-APB analog.", "European/global monitoring briefs.", "Hyponatremia, hyperpyrexia, arrhythmias."],
+        ["6-MAPB", "5-HT2B & monoamines · NPS/Sch. I", "Methylated 6-APB derivative.", "Analytical reference datasets.", "Cardiotoxicity and unpredictable monoamine release."],
+        ["mCPP", "5-HT2C/1B/2A · Controlled/Sch. I", "Meta-chlorophenylpiperazine.", "Forensic and neuroendocrine references.", "Anxiety, migraine provocation, nausea."],
+        ["TFMPP", "5-HT1B/2A · CSA Sch. I", "Trifluoromethylphenylpiperazine.", "Historical NPS co-formulation studies.", "Seizures, serotonin excess when combined with BZP."],
+        ["BZP (Benzylpiperazine)", "DA/NE releaser · CSA Sch. I", "Piperazine stimulant scheduled after toxicity clusters.", "Regulatory history and toxicology.", "Tonic-clonic seizures, hyponatremia, psychosis."],
+        ["2C-B-Fly", "5-HT2A (potent) · CSA Sch. I", "Dihydrodifuran-fused phenethylamine.", "Severe poisoning case literature.", "Vasoconstriction, multi-organ failure, fatalities."],
+        ["Bromo-DragonFLY", "5-HT2A (ultra-potent) · CSA Sch. I", "Benzodifuranyl amphetamine with multi-day half-life.", "Forensic toxicology alerts.", "Extreme limb ischemia, necrosis, lethal overdoses."],
+        ["MDA", "Monoamine releaser/5-HT2A · CSA Sch. I", "3,4-Methylenedioxyamphetamine.", "Historical pharmacology and scheduling records.", "Neurotoxicity, hyperthermia, cardiotoxicity."]
+      ],
+      "nbomes-amphetamines": [
+        ["25I-NBOMe", "5-HT2A (super-agonist) · CSA Sch. I", "N-(2-methoxybenzyl) phenethylamine with extreme potency.", "NPS emergency alerts and receptor studies.", "Seizures, hyperthermia, serotonin syndrome, deaths."],
+        ["25B-NBOMe", "5-HT2A · CSA Sch. I", "Bromo-substituted NBOMe derivative.", "Forensic toxicology monographs.", "Agitation, rhabdomyolysis, renal failure."],
+        ["25C-NBOMe", "5-HT2A · CSA Sch. I", "Chloro-substituted NBOMe derivative.", "Overdose surveillance reports.", "Hypertensive crisis, cerebral hemorrhage."],
+        ["25N-NBOMe", "5-HT2A · NPS/Sch. I", "Nitro-substituted NBOMe analog.", "Analytical screening panels.", "Limited human data; severe autonomic risk."],
+        ["PMA (Para-Methoxyamphetamine)", "MAO-A & SERT · CSA Sch. I", "Delayed-onset serotonergic amphetamine.", "Historical fatality investigations.", "Extreme hyperthermia, DIC, fatal serotonin toxicity."],
+        ["PMMA", "MAO-A & monoamines · CSA Sch. I", "Para-methoxymethamphetamine.", "UN/EMCDDA warning briefs.", "High lethality due to redosing before onset."],
+        ["4-MTA", "SERT releaser/MAO · CSA Sch. I", "4-Methylthioamphetamine ('Flatliners').", "Forensic pharmacology archives.", "Fulminant hyperthermia, hepatotoxicity."],
+        ["N-Ethyl-MDA (MDE)", "Monoamine releaser · CSA Sch. I", "N-ethylated analog of MDA.", "Historical Schedule I records.", "Sympathomimetic toxicity, hyponatremia."],
+        ["Para-Fluoromethamphetamine", "DA/5-HT releaser · NPS/Sch. I", "Fluorinated amphetamine derivative.", "NPS surveillance reports.", "Subarachnoid hemorrhage, cardiomyopathy."],
+        ["25H-NBOMe", "5-HT2A · Analog/Sch. I", "Unsubstituted NBOMe scaffold.", "Comparative receptor-efficacy studies.", "Analog liability and severe toxicity potential."]
+      ],
+      "botanical-emerging": [
+        ["Ibogaine", "Multi-target (SERT/NMDA/sigma) · Sch. I (U.S.)", "Indole alkaloid from Tabernanthe iboga; Schedule I in U.S. (status differs abroad).", "Addiction-research debates and cardiotoxicity literature.", "hERG blockade, QT prolongation, torsades de pointes, sudden death."],
+        ["Salvinorin A (Salvia divinorum)", "Kappa-opioid agonist · Sch. I (select states)", "Non-nitrogenous neoclerodane diterpene; federally unscheduled in U.S. but Sch. I in several states/countries.", "Jurisdictional variance and kappa-receptor studies.", "Brief dysphoria, disorientation, fall/injury risk."],
+        ["Cathinone (Khat alkaloid)", "DAT/NET/SERT releaser · CSA Sch. I", "Natural beta-keto amphetamine in fresh Catha edulis.", "Ethnopharmacology and international control notes.", "Hypertension, psychosis, acute coronary syndromes."],
+        ["Psilocybin (Unexempt/Research)", "5-HT2A (via psilocin) · Sch. I baseline", "Indole alkaloid prodrug; Schedule I baseline in CSA with evolving state/trial frameworks.", "Clinical-trial research and regulatory reform tracking.", "Transient BP elevation, panic reactions, psychosis risk."],
+        ["Harmaline", "MAO-A inhibitor · Research/Sch. var.", "Beta-carboline alkaloid with reversible MAO-A inhibition.", "Pharmacokinetic interaction references.", "Severe serotonin toxicity when paired with SSRIs/tryptamines."],
+        ["Mitragynine (Jurisdictional)", "Partial mu/adrenergic · Sch. var.", "Indole alkaloid of Mitragyna speciosa; scheduled in select jurisdictions.", "Regulatory tracking and pharmacology reviews.", "Dependence, hepatotoxicity, polysubstance fatalities."],
+        ["Muscimol (Jurisdictional)", "GABA-A agonist · Sch. var.", "Isoxazole alkaloid; monitored in select regional schedules.", "Toxicology and neuropharmacology notes.", "Delirium, myoclonus, cholinergic/CNS depression."],
+        ["2-FEA (Emerging)", "DAT/NET · NPS/Sch. I (var.)", "Fluoro-ethamphetamine designer stimulant.", "Forensic monitoring briefs.", "Cardiotoxicity, agitation, limited safety evidence."],
+        ["Br-Oxetane Analogs", "Targeted NPS · Emerging/Sch. I", "Structural bioisosteres tracked under analog/emergency rules.", "Forensic chemistry horizon scanning.", "Uncharacterized acute and chronic toxicity."],
+        ["Nitazene Analogs (e.g., Isotonitazene)", "Potent mu-opioid · CSA Sch. I", "Benzimidazole synthetic opioids with high overdose lethality.", "Emergency scheduling and toxicology alerts.", "Severe respiratory arrest; high naloxone-dose demand."]
+      ]
+    };
+
+    // Flatten into 100 distinct Schedule I drug objects
+    const DRUGS = DRUG_CLASSES.flatMap((cls) =>
+      (CLASS_DRUGS[cls.id] || []).map(([name, route, mechanism, indications, safety], idx) => ({
+        id: `${cls.id}-${idx + 1}`,
+        name,
+        route,
+        mechanism,
+        indications,
+        safety,
+        classId: cls.id,
+        className: cls.name,
+        classShort: cls.shortName,
+        classColor: cls.color,
+        sourceKey: cls.sourceKey,
+        source: PHARMA_SOURCES[cls.sourceKey]
+      }))
+    );
+
+    // Application State
+    const state = {
+      view: "directory",
+      search: "",
+      classId: "ALL",
+      sort: "section-order",
+      studyClassId: "ALL",
+      studyDeck: [...DRUGS],
+      studyIndex: 0
+    };
+
+    /* =========================================================================
+       DARK THEME ENFORCEMENT & TOAST HELPERS
+       ========================================================================= */
+    function initTheme() {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("pharmapedia-theme", "dark");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      const label = document.getElementById("toastMessage");
+      label.textContent = msg;
+      toast.classList.remove("translate-y-20", "opacity-0");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("translate-y-20", "opacity-0");
+      }, 2600);
+    }
+
+    /* =========================================================================
+       COUNTERS & SCROLL REVEAL
+       ========================================================================= */
+    function animateCounters() {
+      document.querySelectorAll("[data-counter]").forEach((el) => {
+        const target = Number(el.dataset.counter);
+        const duration = 900;
+        const start = performance.now();
+        function tick(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = Math.round(eased * target);
+          if (progress < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+
+    function initScrollReveal() {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08 }
+      );
+      document.querySelectorAll(".reveal-section").forEach((el) => observer.observe(el));
+    }
+
+    /* =========================================================================
+       SVG CLASS BREAKDOWN VISUALIZATION
+       ========================================================================= */
+    function renderBreakdownChart() {
+      const container = document.getElementById("svgBreakdownContainer");
+      const maxCount = 10;
+      container.innerHTML = DRUG_CLASSES.map((cls) => {
+        const count = DRUGS.filter((d) => d.classId === cls.id).length;
+        const pct = (count / maxCount) * 100;
+        const active = state.classId === cls.id;
+        return `
+          <button
+            type="button"
+            onclick="jumpToSection('${cls.id}')"
+            class="w-full text-left group flex items-center gap-3 py-1 rounded-xl hover:bg-slate-800/60 px-2 transition-colors ${active ? 'ring-1 ring-rose-500/50 bg-rose-500/10' : ''}"
+          >
+            <span class="w-36 sm:w-52 text-xs font-medium text-slate-300 truncate">${cls.shortName}</span>
+            <div class="flex-1 h-5 rounded-full bg-slate-800/90 overflow-hidden relative">
+              <svg class="w-full h-full" preserveAspectRatio="none">
+                <rect x="0" y="0" width="${pct}%" height="100%" rx="999" fill="${cls.color}" class="svg-bar opacity-90 group-hover:opacity-100"></rect>
+              </svg>
+            </div>
+            <span class="w-10 text-right font-mono text-xs text-slate-400">${count}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    /* =========================================================================
+       FILTERING, SORTING, TOC & DRUG-TYPE <section> RENDERING
+       ========================================================================= */
+    function renderCategoryPills() {
+      const container = document.getElementById("categoryPills");
+      const pills = [{ id: "ALL", shortName: "All Sections (100)" }, ...DRUG_CLASSES];
+      container.innerHTML = pills
+        .map((p) => {
+          const isActive = state.classId === p.id;
+          return `
+            <button
+              type="button"
+              onclick="setClassFilter('${p.id}')"
+              class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all border ${
+                isActive
+                  ? "bg-rose-600 text-white border-rose-500 shadow-sm"
+                  : "bg-[#0d1118] text-slate-300 border-slate-800 hover:border-rose-500/50"
+              }"
+            >
+              ${p.shortName}
+            </button>
+          `;
+        })
+        .join("");
+    }
+
+    function renderSectionToc(visibleClasses) {
+      const toc = document.getElementById("sectionToc");
+      if (!visibleClasses.length) {
+        toc.innerHTML = "";
+        return;
+      }
+      toc.innerHTML =
+        `<span class="font-mono uppercase tracking-wider text-slate-500 shrink-0 mr-1">Jump:</span>` +
+        visibleClasses
+          .map(
+            (cls, i) => `
+              <a href="#section-${cls.id}" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#121822] border border-slate-800 hover:border-amber-500/50 text-slate-300 hover:text-amber-200 transition-colors font-mono">
+                ${String(i + 1).padStart(2, "0")}. ${cls.shortName}
+              </a>
+            `
+          )
+          .join("");
+    }
+
+    function setClassFilter(classId) {
+      state.classId = classId;
+      renderCategoryPills();
+      renderBreakdownChart();
+      renderDirectory();
+    }
+
+    function jumpToSection(classId) {
+      setClassFilter(classId);
+      const target = document.getElementById(`section-${classId}`);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function sortDrugList(list) {
+      const copy = [...list];
+      if (state.sort === "name-asc") copy.sort((a, b) => a.name.localeCompare(b.name));
+      else if (state.sort === "name-desc") copy.sort((a, b) => b.name.localeCompare(a.name));
+      else if (state.sort === "source-asc") copy.sort((a, b) => a.sourceKey.localeCompare(b.sourceKey) || a.name.localeCompare(b.name));
+      return copy;
+    }
+
+    function renderDirectory() {
+      const q = state.search.trim().toLowerCase();
+      const sectionsWrap = document.getElementById("drugSectionsContainer");
+      const empty = document.getElementById("emptyState");
+      const countEl = document.getElementById("resultsCount");
+      const resetBtn = document.getElementById("resetFiltersBtn");
+      const topReset = document.getElementById("clearClassFilterTop");
+
+      const grouped = DRUG_CLASSES.filter((cls) => state.classId === "ALL" || cls.id === state.classId)
+        .map((cls) => {
+          const matched = DRUGS.filter((d) => {
+            if (d.classId !== cls.id) return false;
+            if (!q) return true;
+            return (
+              d.name.toLowerCase().includes(q) ||
+              d.className.toLowerCase().includes(q) ||
+              d.mechanism.toLowerCase().includes(q) ||
+              d.indications.toLowerCase().includes(q) ||
+              d.route.toLowerCase().includes(q) ||
+              d.sourceKey.toLowerCase().includes(q)
+            );
+          });
+          return { cls, drugs: sortDrugList(matched) };
+        })
+        .filter((group) => group.drugs.length > 0);
+
+      const totalMatched = grouped.reduce((acc, g) => acc + g.drugs.length, 0);
+      countEl.textContent = `Showing ${totalMatched} of ${DRUGS.length} Schedule I subsections across ${grouped.length} drug-type sections`;
+
+      const hasFilters = state.classId !== "ALL" || state.search.trim() !== "";
+      resetBtn.classList.toggle("hidden", !hasFilters);
+      topReset.classList.toggle("hidden", state.classId === "ALL");
+
+      renderSectionToc(grouped.map((g) => g.cls));
+
+      if (!grouped.length) {
+        sectionsWrap.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      sectionsWrap.innerHTML = grouped
+        .map(({ cls, drugs }, sIdx) => {
+          const src = PHARMA_SOURCES[cls.sourceKey];
+          const subsectionsHtml = drugs
+            .map((d, idx) => {
+              const delay = Math.min(idx * 25, 320);
+              return `
+                <article
+                  id="drug-${d.id}"
+                  onclick="openDrawer('${d.id}')"
+                  style="animation-delay: ${delay}ms"
+                  class="card-enter drug-subsection cursor-pointer group p-5 rounded-2xl bg-[#121822] border border-slate-800 hover:border-rose-500/55 shadow-md flex flex-col justify-between"
+                >
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                      <span class="text-[11px] font-mono text-slate-400">§ ${sIdx + 1}.${idx + 1}</span>
+                      <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">${d.sourceKey}</span>
+                    </div>
+                    <h4 class="font-serif text-lg font-semibold text-white group-hover:text-rose-300 transition-colors">
+                      ${d.name}
+                    </h4>
+                    <p class="mt-1 text-[11px] font-mono text-rose-300/90 truncate">${d.route}</p>
+                    <p class="mt-2.5 text-xs sm:text-sm text-slate-300 line-clamp-3 leading-relaxed">
+                      ${d.mechanism}
+                    </p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                    <span class="truncate max-w-[68%]">${d.indications}</span>
+                    <span class="text-amber-300 font-medium group-hover:translate-x-0.5 transition-transform">Inspect →</span>
+                  </div>
+                </article>
+              `;
+            })
+            .join("");
+
+          return `
+            <section
+              id="section-${cls.id}"
+              aria-labelledby="heading-${cls.id}"
+              class="reveal-section rounded-3xl bg-[#0d1118] border border-slate-800 p-6 sm:p-7 space-y-5 shadow-lg"
+            >
+              <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-slate-800">
+                <div class="space-y-1.5 max-w-3xl">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-3 h-3 rounded-full" style="background:${cls.color}"></span>
+                    <span class="text-xs font-mono uppercase tracking-wider text-rose-300">Section ${String(sIdx + 1).padStart(2, "0")} · Schedule I Class</span>
+                    <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">${drugs.length} subsections</span>
+                  </div>
+                  <h3 id="heading-${cls.id}" class="font-serif text-2xl sm:text-3xl font-semibold text-white">
+                    ${cls.name}
+                  </h3>
+                  <p class="text-sm text-slate-400 leading-relaxed">${cls.description}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-xs font-mono px-3 py-1.5 rounded-xl bg-[#121822] border border-slate-700 text-amber-300">
+                    Source: ${src.code}
+                  </span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                ${subsectionsHtml}
+              </div>
+            </section>
+          `;
+        })
+        .join("");
+
+      initScrollReveal();
+    }
+
+    /* =========================================================================
+       DRAWER / MONOGRAPH VIEWER
+       ========================================================================= */
+    function openDrawer(drugId) {
+      const drug = DRUGS.find((d) => d.id === drugId);
+      if (!drug) return;
+      document.getElementById("drawerClassBadge").textContent = `Schedule I · ${drug.className}`;
+      document.getElementById("drawerTitle").textContent = drug.name;
+      document.getElementById("drawerRoute").textContent = `Targets & Status: ${drug.route}`;
+      document.getElementById("drawerMechanism").textContent = drug.mechanism;
+      document.getElementById("drawerIndications").textContent = drug.indications;
+      document.getElementById("drawerSafety").textContent = drug.safety;
+      document.getElementById("drawerSourceCode").textContent = drug.source.code;
+      document.getElementById("drawerSourceTitle").textContent = `${drug.source.agency} — ${drug.source.title}`;
+      document.getElementById("drawerSourceDetail").textContent = `${drug.source.scope} (${drug.source.urlNote})`;
+
+      const backdrop = document.getElementById("drawerBackdrop");
+      backdrop.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeDrawer() {
+      document.getElementById("drawerBackdrop").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    /* =========================================================================
+       SOURCES REGISTRY RENDERING & JSON EXPORT
+       ========================================================================= */
+    function renderSourcesView() {
+      const container = document.getElementById("sourcesList");
+      container.innerHTML = DRUG_CLASSES.map((cls) => {
+        const src = PHARMA_SOURCES[cls.sourceKey];
+        return `
+          <div class="p-6 rounded-2xl bg-[#0d1118] border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium">${src.code}</span>
+              <span class="text-xs text-slate-400">10 linked Schedule I subsections</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-white">${cls.name}</h3>
+            <p class="text-sm font-medium text-slate-200">${src.agency} — ${src.title}</p>
+            <p class="text-xs text-slate-400 leading-relaxed">${src.scope}</p>
+            <div class="pt-2 flex items-center justify-between text-xs font-mono text-slate-500">
+              <span>${src.urlNote}</span>
+              <button onclick="switchView('directory'); jumpToSection('${cls.id}');" class="font-sans text-rose-300 hover:underline font-medium">Jump to Section →</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function exportDatasetJSON() {
+      try {
+        const payload = {
+          name: "Pharmapedia Schedule I Educational Dataset",
+          version: "2.0.0-sch1-dark",
+          schedulingFrame: "CSA Schedule I / International NPS & Research Reference",
+          disclaimer: "Educational and archival reference only; verify current scheduling directly.",
+          sectionCount: DRUG_CLASSES.length,
+          subsectionCount: DRUGS.length,
+          sources: PHARMA_SOURCES,
+          sections: DRUG_CLASSES,
+          entries: DRUGS
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "pharmapedia-schedule1-100.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Exported pharmapedia-schedule1-100.json");
+      } catch (err) {
+        showToast("Export failed in this environment.");
+      }
+    }
+
+    /* =========================================================================
+       STUDY / FLASHCARD MODE
+       ========================================================================= */
+    function initStudySelect() {
+      const sel = document.getElementById("studyClassSelect");
+      DRUG_CLASSES.forEach((cls) => {
+        const opt = document.createElement("option");
+        opt.value = cls.id;
+        opt.textContent = `${cls.shortName} (10 cards)`;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("change", (e) => {
+        state.studyClassId = e.target.value;
+        state.studyDeck =
+          state.studyClassId === "ALL"
+            ? [...DRUGS]
+            : DRUGS.filter((d) => d.classId === state.studyClassId);
+        state.studyIndex = 0;
+        document.getElementById("flashcardInner").classList.remove("flipped");
+        renderFlashcard();
+      });
+    }
+
+    function toggleFlashcard() {
+      document.getElementById("flashcardInner").classList.toggle("flipped");
+    }
+
+    function renderFlashcard() {
+      const deck = state.studyDeck;
+      if (!deck.length) return;
+      const card = deck[state.studyIndex % deck.length];
+      document.getElementById("fcClassBadge").textContent = card.className;
+      document.getElementById("fcCounter").textContent = `${state.studyIndex + 1} / ${deck.length}`;
+      document.getElementById("fcDrugName").textContent = card.name;
+      document.getElementById("fcRoute").textContent = card.route;
+      document.getElementById("fcMechanism").textContent = card.mechanism;
+      document.getElementById("fcIndication").textContent = card.indications;
+      document.getElementById("fcSafety").textContent = card.safety;
+      document.getElementById("fcSource").textContent = `Source: ${card.sourceKey} (${card.source.agency})`;
+    }
+
+    /* =========================================================================
+       VIEW SWITCHING & EVENT WIRING
+       ========================================================================= */
+    function switchView(viewName) {
+      state.view = viewName;
+      document.getElementById("view-directory").classList.toggle("hidden", viewName !== "directory");
+      document.getElementById("view-sources").classList.toggle("hidden", viewName !== "sources");
+      document.getElementById("view-study").classList.toggle("hidden", viewName !== "study");
+
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        const active = btn.dataset.view === viewName;
+        btn.className = `view-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+          active
+            ? "bg-rose-500/20 text-rose-200 border border-rose-500/35 shadow-sm"
+            : "text-slate-400 hover:text-white"
+        }`;
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initTheme();
+      animateCounters();
+      initScrollReveal();
+      renderBreakdownChart();
+      renderCategoryPills();
+      renderDirectory();
+      renderSourcesView();
+      initStudySelect();
+      renderFlashcard();
+
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => switchView(btn.dataset.view));
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        renderDirectory();
+      });
+
+      document.getElementById("sortSelect").addEventListener("change", (e) => {
+        state.sort = e.target.value;
+        renderDirectory();
+      });
+
+      const resetAll = () => {
+        state.search = "";
+        state.classId = "ALL";
+        document.getElementById("searchInput").value = "";
+        renderCategoryPills();
+        renderBreakdownChart();
+        renderDirectory();
+      };
+      document.getElementById("resetFiltersBtn").addEventListener("click", resetAll);
+      document.getElementById("emptyResetBtn").addEventListener("click", resetAll);
+      document.getElementById("clearClassFilterTop").addEventListener("click", () => setClassFilter("ALL"));
+
+      document.getElementById("exportJsonBtn").addEventListener("click", exportDatasetJSON);
+      document.getElementById("exportJsonBtnSources").addEventListener("click", exportDatasetJSON);
+
+      document.getElementById("fcFlipBtn").addEventListener("click", toggleFlashcard);
+      document.getElementById("fcPrevBtn").addEventListener("click", () => {
+        document.getElementById("flashcardInner").classList.remove("flipped");
+        state.studyIndex = (state.studyIndex - 1 + state.studyDeck.length) % state.studyDeck.length;
+        renderFlashcard();
+      });
+      document.getElementById("fcNextBtn").addEventListener("click", () => {
+        document.getElementById("flashcardInner").classList.remove("flipped");
+        state.studyIndex = (state.studyIndex + 1) % state.studyDeck.length;
+        renderFlashcard();
+      });
+      document.getElementById("fcShuffleBtn").addEventListener("click", () => {
+        document.getElementById("flashcardInner").classList.remove("flipped");
+        for (let i = state.studyDeck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [state.studyDeck[i], state.studyDeck[j]] = [state.studyDeck[j], state.studyDeck[i]];
+        }
+        state.studyIndex = 0;
+        renderFlashcard();
+        showToast("Flashcards shuffled");
+      });
+
+      document
