@@ -1,0 +1,378 @@
+<!-- ... existing code ... -->
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <meta id="theme-color-meta" name="theme-color" content="#0b1118" />
+  <title>Pharmapedia — Schedule I &amp; Controlled Pharmacology Encyclopedia</title>
+<!-- ... existing code ... -->
+  <style>
+    :root {
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+      --header-offset: 92px;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      color-scheme: light;
+    }
+
+    html.dark {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f7f9fb;
+      color: #0f172a;
+      overflow-x: hidden;
+      transition: background-color 0.35s var(--ease-smooth), color 0.35s var(--ease-smooth);
+    }
+
+    html.dark body {
+      background-color: #0b1118;
+      color: #e2e8f0;
+    }
+
+    #scroll-progress {
+      transform-origin: left center;
+      will-change: transform;
+      transition: transform 0.06s linear;
+    }
+
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: background-color 0.35s var(--ease-smooth), border-color 0.35s var(--ease-smooth);
+    }
+
+    html.dark .glass-nav {
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    /* Smooth accordion collapse/expand via CSS grid-template-rows + GPU opacity */
+    .accordion-panel {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 0.52s var(--ease-spring), opacity 0.38s var(--ease-out-expo);
+      opacity: 1;
+      will-change: grid-template-rows, opacity;
+    }
+
+    .accordion-panel.collapsed {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    .chevron-icon {
+      transition: transform 0.42s var(--ease-spring);
+      will-change: transform;
+    }
+
+    .collapsed-chevron {
+      transform: rotate(-90deg);
+    }
+
+    /* Subsection anchor highlight & staggered GPU reveal */
+    .drug-subsection {
+      scroll-margin-top: var(--header-offset);
+      transform: translate3d(0, 0, 0);
+      will-change: transform, opacity;
+      transition:
+        transform 0.36s var(--ease-spring),
+        opacity 0.42s var(--ease-out-expo),
+        border-color 0.28s var(--ease-smooth),
+        box-shadow 0.36s var(--ease-spring),
+        background-color 0.35s var(--ease-smooth);
+    }
+
+    .drug-subsection.reveal-ready {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0) scale(0.992);
+    }
+
+    .drug-subsection.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .drug-subsection:hover {
+      transform: translate3d(0, -2px, 0);
+      box-shadow: 0 16px 32px -18px rgba(13, 148, 136, 0.32);
+    }
+
+    .drug-subsection.anchor-flash {
+      border-color: #14b8a6 !important;
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.32);
+    }
+
+    /* View cross-fade transition */
+    .view-panel {
+      transition: opacity 0.32s var(--ease-out-expo), transform 0.38s var(--ease-spring);
+      will-change: opacity, transform;
+    }
+
+    .view-panel.view-enter {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+    }
+
+    /* Modal spring animation */
+    #modal-backdrop {
+      opacity: 0;
+      will-change: opacity;
+      transition: opacity 0.28s var(--ease-out-expo);
+    }
+    #modal-backdrop.open {
+      opacity: 1;
+    }
+    #modal-panel {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0) scale(0.965);
+      will-change: transform, opacity;
+      transition: opacity 0.32s var(--ease-out-expo), transform 0.44s var(--ease-spring);
+    }
+    #modal-backdrop.open #modal-panel {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* Theme-iris / subtle surface pulse on toggle */
+    .theme-btn {
+      transition: transform 0.35s var(--ease-spring), border-color 0.25s var(--ease-smooth), background-color 0.25s var(--ease-smooth);
+    }
+    .theme-btn:active {
+      transform: scale(0.92) rotate(12deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .accordion-panel,
+      .chevron-icon,
+      .drug-subsection,
+      .view-panel,
+      #modal-backdrop,
+      #modal-panel,
+      #scroll-progress,
+      .theme-btn,
+      body,
+      .glass-nav {
+        transition: none !important;
+        animation: none !important;
+      }
+      .drug-subsection.reveal-ready {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+  <script>
+    // Flash-free dark-mode-default initialization before first paint
+    (function () {
+      try {
+        const saved = localStorage.getItem("pharmapedia-theme");
+        const isDark = saved ? saved === "dark" : true;
+        document.documentElement.classList.toggle("dark", isDark);
+        const meta = document.getElementById("theme-color-meta");
+        if (meta) meta.setAttribute("content", isDark ? "#0b1118" : "#f7f9fb");
+      } catch (_) {
+        document.documentElement.classList.add("dark");
+      }
+    })();
+
+    // Global runtime error guard so iframe preview runners never hard-crash
+    window.addEventListener("error", function (event) {
+      if (event && event.message) {
+        console.warn("Pharmapedia runtime guard:", event.message);
+      }
+    });
+  </script>
+</head>
+<!-- ... existing code ... -->
+      <button onclick="toggleTheme()" aria-label="Toggle dark mode" class="theme-btn p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-teal-500/50 shrink-0">
+<!-- ... existing code ... -->
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- VIEW 1: 10-CLASS HIERARCHY -->
+    <section id="view-hierarchy" class="view-panel space-y-6">
+<!-- ... existing code ... -->
+    <!-- VIEW 2: SOURCES BIBLIOGRAPHY -->
+    <section id="view-sources" class="view-panel hidden space-y-6">
+<!-- ... existing code ... -->
+    <!-- VIEW 3: STUDY QUIZ -->
+    <section id="view-quiz" class="view-panel hidden max-w-3xl mx-auto py-4">
+<!-- ... existing code ... -->
+  <script>
+// ... existing code ...
+    function initTheme() {
+      const saved = localStorage.getItem("pharmapedia-theme");
+      const isDark = saved ? saved === "dark" : true;
+      document.documentElement.classList.toggle("dark", isDark);
+      syncThemeMeta(isDark);
+    }
+
+    function syncThemeMeta(isDark) {
+      const meta = document.getElementById("theme-color-meta");
+      if (meta) meta.setAttribute("content", isDark ? "#0b1118" : "#f7f9fb");
+    }
+
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle("dark");
+      try { localStorage.setItem("pharmapedia-theme", dark ? "dark" : "light"); } catch (_) {}
+      syncThemeMeta(dark);
+    }
+// ... existing code ...
+    function smoothScrollToElement(el, blockMode = "start") {
+      if (!el) return;
+      const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const rect = el.getBoundingClientRect();
+      const offset = 92;
+      const targetY =
+        blockMode === "center"
+          ? window.scrollY + rect.top - Math.max(offset, (window.innerHeight - rect.height) / 2)
+          : window.scrollY + rect.top - offset;
+      window.scrollTo({
+        top: Math.max(0, targetY),
+        behavior: prefersReduced ? "auto" : "smooth"
+      });
+    }
+
+    function jumpToClass(classId) {
+      state.activeClassId = classId;
+      state.expandedClasses[classId] = true;
+      setActiveView("hierarchy");
+      renderHierarchy();
+      requestAnimationFrame(() => {
+        smoothScrollToElement(document.getElementById(classId), "start");
+      });
+    }
+
+    function jumpToSubsection(classId, anchor) {
+      state.activeClassId = classId;
+      state.expandedClasses[classId] = true;
+      setActiveView("hierarchy");
+      renderHierarchy();
+      requestAnimationFrame(() => {
+        const el = document.getElementById(anchor);
+        if (el) {
+          el.classList.add("is-visible");
+          smoothScrollToElement(el, "center");
+          el.classList.remove("anchor-flash");
+          void el.offsetWidth;
+          el.classList.add("anchor-flash");
+          setTimeout(() => el.classList.remove("anchor-flash"), 1500);
+        }
+      });
+    }
+// ... existing code ...
+                    return `
+                      <article id="${e.anchor}" style="transition-delay: ${Math.min(sIdx * 28, 220)}ms;" class="drug-subsection reveal-ready rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/35 p-4 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+// ... existing code ...
+      canvas.innerHTML = classSections || `<div class="rounded-2xl bg-white dark:bg-slate-900 p-10 text-center text-sm text-slate-500">No classes or subsections match your current filter.</div>`;
+      observeSubsections();
+    }
+
+    let subsectionObserver = null;
+    function observeSubsections() {
+      const items = document.querySelectorAll(".drug-subsection.reveal-ready");
+      if (!items.length) return;
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        items.forEach((el) => el.classList.add("is-visible"));
+        return;
+      }
+      if (!("IntersectionObserver" in window)) {
+        items.forEach((el) => el.classList.add("is-visible"));
+        return;
+      }
+      if (subsectionObserver) subsectionObserver.disconnect();
+      subsectionObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              subsectionObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: "0px 0px -4% 0px", threshold: 0.04 }
+      );
+      items.forEach((el) => subsectionObserver.observe(el));
+    }
+
+    function setActiveView(view) {
+      const prevView = state.activeView;
+      state.activeView = view;
+      const panels = {
+        hierarchy: document.getElementById("view-hierarchy"),
+        sources: document.getElementById("view-sources"),
+        quiz: document.getElementById("view-quiz")
+      };
+
+      Object.entries(panels).forEach(([key, el]) => {
+        if (!el) return;
+        const active = key === view;
+        el.classList.toggle("hidden", !active);
+        if (active && prevView !== view) {
+          el.classList.add("view-enter");
+          requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("view-enter")));
+        }
+      });
+
+      ["hierarchy", "sources", "quiz"].forEach((v) => {
+        const btn = document.getElementById(`nav-${v}`);
+        if (!btn) return;
+        btn.className = v === view
+          ? "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white dark:bg-slate-900 text-teal-800 dark:text-teal-300 shadow-sm transition-all"
+          : "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all";
+      });
+
+      if (view === "sources" && typeof renderBibliography === "function") renderBibliography();
+      if (view === "quiz" && !state.quizTarget && typeof generateQuizQuestion === "function") generateQuizQuestion();
+    }
+// ... existing code ...
+    let scrollTicking = false;
+    window.addEventListener("scroll", () => {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      requestAnimationFrame(() => {
+        try {
+          const h = document.documentElement.scrollHeight - window.innerHeight;
+          const r = h > 0 ? Math.min(Math.max(window.scrollY / h, 0), 1) : 0;
+          const progressEl = document.getElementById("scroll-progress");
+          if (progressEl) {
+            progressEl.style.transform = `scaleX(${r})`;
+          }
+        } catch (err) {
+          console.error("Scroll progress error:", err);
+        } finally {
+          scrollTicking = false;
+        }
+      });
+    }, { passive: true });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        initTheme();
+        const statSched1 = document.getElementById("stat-sched1");
+        if (statSched1 && typeof ENTRIES !== "undefined" && Array.isArray(ENTRIES)) {
+          statSched1.textContent = ENTRIES.filter((e) => Boolean(e && e.isScheduleI)).length;
+        }
+        if (typeof renderHierarchy === "function") {
+          renderHierarchy();
+        }
+      } catch (err) {
+        console.error("Pharmapedia initialization error:", err);
+      }
+    });
+  </script>
+</body>
+</html>
